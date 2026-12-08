@@ -1,6 +1,0 @@
-{
-  "regions": ["icn1"],
-  "functions": {
-    "api/submit.js": { "maxDuration": 30 }
-  }
-}
