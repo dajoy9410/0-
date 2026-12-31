@@ -221,6 +221,12 @@ module.exports = async (req, res) => {
       } catch (e) { out.store = 'err:' + e.message }
       return send(res, 200, out);
     }
+    if (act === 'gauge') {
+      /* 사용량 퍼센트만 알려 준다 (아이·반 정보 없음). 매일 아침 점검 작업이 읽는다. */
+      const u = await usage(), e = await egress();
+      return send(res, 200, { storePct: Math.round(u.bytes / STORE_LIMIT() * 100), storeMB: Math.round(u.bytes / MB), limitMB: Math.round(STORE_LIMIT() / MB),
+        uploadsStopped: u.bytes >= STORE_LIMIT() * 0.95, downloadPct: Math.round(e / EGRESS_STOP() * 100), downloadsStopped: e > EGRESS_STOP(), checkedAt: new Date(USE.at || Date.now()).toISOString() });
+    }
     if (act === 'login') {
       if (req.method !== 'POST') return send(res, 405, { error: 'method' });
       const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',')[0].trim() || 'x';
