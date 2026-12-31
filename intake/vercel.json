@@ -2,6 +2,9 @@
   "functions": {
     "api/sync.js": {
       "maxDuration": 15
+    },
+    "api/ping.js": {
+      "maxDuration": 15
     }
   },
   "headers": [
@@ -29,5 +32,11 @@
   ],
   "regions": [
     "icn1"
+  ],
+  "crons": [
+    {
+      "path": "/api/ping",
+      "schedule": "17 18 * * *"
+    }
   ]
 }
