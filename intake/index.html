@@ -411,7 +411,7 @@ function render(){
   list.forEach(r=>{
     const d=r.d;
     if(r.cls!==lastCls){lastCls=r.cls;const inc=all.filter(x=>x.cls===r.cls);
-      h+='<tr class="grp"><td colspan="9"><span class="dot" style="background:'+(COLOR[r.cls]||'var(--faint)')+';margin:0 6px 1px 0"></span>'+esc(r.cls)+(AGE[r.cls]?'<span>만 '+AGE[r.cls]+'</span>':'')+'<span>제출 '+inc.filter(x=>x.submitted).length+(db.roster.length?' / '+inc.length+'명':'명')+' · 확인 완료 '+inc.filter(x=>x.checked).length+'명</span></td></tr>'}
+      h+='<tr class="grp"><td colspan="9"><span class="dot" style="background:'+(COLOR[r.cls]||'var(--faint)')+';margin:0 6px 1px 0"></span>'+esc(r.cls)+(AGE[r.cls]?'<span>'+AGE[r.cls]+'</span>':'')+'<span>제출 '+inc.filter(x=>x.submitted).length+(db.roster.length?' / '+inc.length+'명':'명')+' · 확인 완료 '+inc.filter(x=>x.checked).length+'명</span></td></tr>'}
     h+='<tr class="kid'+(r.submitted?'':' missing')+'" data-k="'+esc(r.k)+'">';
     h+='<td><span class="cls"><span class="dot" style="background:'+(COLOR[r.cls]||'var(--faint)')+'"></span>'+esc(r.cls)+'</span></td>';
     h+='<td><span class="nm">'+esc(r.name)+'</span>'+(d&&d.birth?'<div class="small">'+esc(d.birth)+'</div>':'')+'</td>';
@@ -457,7 +457,7 @@ function renderOv(all,clsList){
     const g=all.filter(r=>r.cls===c),sub=g.filter(r=>r.submitted),chk=g.filter(r=>r.checked);
     const last=chk.filter(r=>r.rec.by).sort((a,b)=>(b.rec.cts||0)-(a.rec.cts||0))[0];
     const left=sub.length-chk.length;
-    h+='<button type="button" class="ovc" data-c="'+esc(c)+'"><div class="t"><span class="dot" style="background:'+(COLOR[c]||'var(--faint)')+'"></span>'+esc(c)+(AGE[c]?'<span>만 '+AGE[c]+'</span>':'')+'</div>'
+    h+='<button type="button" class="ovc" data-c="'+esc(c)+'"><div class="t"><span class="dot" style="background:'+(COLOR[c]||'var(--faint)')+'"></span>'+esc(c)+(AGE[c]?'<span>'+AGE[c]+'</span>':'')+'</div>'
       +'<div class="n">제출 <b>'+sub.length+'</b>'+(db.roster.length?' / '+g.length:'')+' · 확인 <b>'+chk.length+'</b>'+(left>0?' <span class="w">남음 '+left+'</span>':'')+'</div>'
       +'<div class="l">'+(last?'최근 확인: '+esc(last.rec.by)+(last.rec.at?' '+esc(last.rec.at):''):(sub.length?'아직 확인한 사람 없음':'아직 낸 서류 없음'))+'</div></button>';
   });
@@ -921,13 +921,13 @@ function exportXlsx(only,fname){
   const all=rows().filter(r=>mayCls(r.cls)&&(!only||r.cls===only));
   const head=['연령','반','아이 이름','보호자','관계','연락처','제출','보낸 날','작성 서류','빠진 작성 서류','사진 서류','빠진 사진 서류','확인 요청 사진','동의하지 않음','전자서명 동의','확인','메모','예방접종 발급일','건강검진 검진일'];
   const W=[7,9,10,9,6,15,7,17,12,30,10,26,16,50,24,10,28,14,14];
-  const line=r=>{const d=r.d||{};return [AGE[r.cls]?'만 '+AGE[r.cls]:'',r.cls,r.name,d.guardian||'',d.rel||'',d.phone||'',r.submitted?'제출':'미제출',r.rec?(r.rec.files.map(f=>f.sent).sort().pop()||''):'',
+  const line=r=>{const d=r.d||{};return [AGE[r.cls]?AGE[r.cls]:'',r.cls,r.name,d.guardian||'',d.rel||'',d.phone||'',r.submitted?'제출':'미제출',r.rec?(r.rec.files.map(f=>f.sent).sort().pop()||''):'',
     r.old?'예전 방식':r.forms.length?(r.fMiss.length?r.forms.length+'개 중 '+(r.forms.length-r.fMiss.length)+'개':'모두 작성'):'',r.fMiss.map(x=>x.t).join(', '),
     r.old?'':r.docs.length?(r.dMiss.length?r.docs.length+'개 중 '+(r.docs.length-r.dMiss.length)+'개':'모두 제출'):'',r.dMiss.map(x=>x.t).join(', '),r.dChk.map(x=>x.t).join(', '),
     r.no.join(', '),d.sig?'동의함 ('+d.sig+')':'',r.checked?'확인 완료'+((r.rec.by||r.rec.at)?' ('+[r.rec.by,r.rec.at].filter(Boolean).join(', ')+')':''):'',r.rec?r.rec.memo||'':'',docDate(r,'예방접종'),docDate(r,'건강검진')]};
   const clsList=CLASSES.filter(c=>all.some(r=>r.cls===c)).concat([...new Set(all.map(r=>r.cls))].filter(c=>!CLASSES.includes(c)));
   const sum=[['연령','반','원아 수','제출','미제출','확인 완료','동의 안 함 있음','빠진 서류 있음']];
-  clsList.forEach(c=>{const g=all.filter(r=>r.cls===c);sum.push([AGE[c]?'만 '+AGE[c]:'',c,g.length,g.filter(r=>r.submitted).length,g.filter(r=>!r.submitted).length,g.filter(r=>r.checked).length,g.filter(r=>r.no.length).length,g.filter(r=>r.gap||r.dChk.length).length])});
+  clsList.forEach(c=>{const g=all.filter(r=>r.cls===c);sum.push([AGE[c]?AGE[c]:'',c,g.length,g.filter(r=>r.submitted).length,g.filter(r=>!r.submitted).length,g.filter(r=>r.checked).length,g.filter(r=>r.no.length).length,g.filter(r=>r.gap||r.dChk.length).length])});
   sum.push(['','합계',all.length,all.filter(r=>r.submitted).length,all.filter(r=>!r.submitted).length,all.filter(r=>r.checked).length,all.filter(r=>r.no.length).length,all.filter(r=>r.gap||r.dChk.length).length]);
   if(!db.roster.length)sum.push([],['','원아 명단을 넣지 않아 원아 수는 서류를 낸 아이 수입니다.']);
   const sheets=[{name:'요약',rows:sum,widths:[8,10,9,7,8,10,15,14]},{name:'전체',rows:[head].concat(all.map(line)),widths:W}];
